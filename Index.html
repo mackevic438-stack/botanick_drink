@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ботанический хамелеон — Десертный грушевый ликёр с pH-эффектом</title>
+  <meta name="description" content="Десертный грушевый ликёр на основе яблочного дистиллята двойной перегонки с природным эффектом смены цвета от антоцианов клитории тройчатой." />
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Inter & Cormorant Garamond / Noto Serif -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            serif: ['Cormorant Garamond', 'Georgia', 'serif'],
+          },
+          colors: {
+            washi: '#FBFBF9',
+            ink: '#1D1D1F',
+            muted: '#6E6E73',
+            sapphire: '#1E40AF',
+            crimson: '#BE185D',
+            emerald: '#059669',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --accent-color: #1E40AF;
+      --accent-light: rgba(30, 64, 175, 0.08);
+      --liquid-top: #3B82F6;
+      --liquid-bottom: #172554;
+      --liquid-glow: rgba(37, 99, 235, 0.35);
+    }
+
+    body {
+      background-color: #FBFBF9;
+      color: #1D1D1F;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Тонкая текстура японской бумаги васи */
+    .washi-texture {
+      background-image: radial-gradient(rgba(29, 29, 31, 0.035) 1px, transparent 0);
+      background-size: 28px 28px;
+    }
+
+    /* Стекломорфизм в стиле Apple */
+    .apple-glass {
+      background: rgba(251, 251, 249, 0.78);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(29, 29, 31, 0.06);
+    }
+
+    .bento-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(29, 29, 31, 0.06);
+      box-shadow: 0 4px 24px -4px rgba(0, 0, 0, 0.03);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s ease;
+    }
+
+    .bento-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.06);
+      border-color: rgba(29, 29, 31, 0.12);
+    }
+
+    /* Динамический акцент */
+    .dynamic-accent-text {
+      color: var(--accent-color);
+      transition: color 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dynamic-accent-bg {
+      background-color: var(--accent-color);
+      transition: background-color 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dynamic-accent-soft {
+      background-color: var(--accent-light);
+      transition: background-color 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Анимация жидкости в бокале */
+    .liquid-fill {
+      background: linear-gradient(180deg, var(--liquid-top) 0%, var(--liquid-bottom) 100%);
+      box-shadow: 0 20px 60px -10px var(--liquid-glow);
+      transition: background 1.1s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Плавное парение лепестков сакуры / яблони */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(3deg); }
+    }
+
+    @keyframes dropletFall {
+      0% { transform: translateY(-28px) scale(0.7); opacity: 0; }
+      30% { opacity: 1; }
+      85% { transform: translateY(42px) scale(1); opacity: 0.9; }
+      100% { transform: translateY(55px) scale(0.4); opacity: 0; }
+    }
+
+    .animate-float-slow {
+      animation: floatSlow 7s ease-in-out infinite;
+    }
+
+    .animate-droplet {
+      animation: dropletFall 0.9s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    /* Плавное появление секций при скролле */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Кастомный ползунок pH */
+    input[type=range].ph-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #BE185D 0%, #7E22CE 32%, #1E40AF 62%, #059669 100%);
+      outline: none;
+    }
+
+    input[type=range].ph-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2px solid #1D1D1F;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    input[type=range].ph-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+  </style>
+</head>
+<body class="washi-texture selection:bg-blue-900 selection:text-white">
+
+  <!-- Декоративная японская ветвь яблони в правом верхнем углу -->
+  <div class="pointer-events-none fixed top-0 right-0 z-0 opacity-25 sm:opacity-35 select-none overflow-hidden w-72 sm:w-[440px] h-80">
+    <svg viewBox="0 0 400 320" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+      <path d="M410 -10 C340 45, 290 95, 210 135 C155 162, 105 170, 55 195" stroke="#1D1D1F" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M295 85 C265 65, 240 42, 215 22" stroke="#1D1D1F" stroke-width="1" stroke-linecap="round"/>
+      <path d="M210 135 C185 155, 165 182, 148 212" stroke="#1D1D1F" stroke-width="0.9" stroke-linecap="round"/>
+      <!-- Цветок яблони / сакуры 1 -->
+      <g transform="translate(215, 22)" class="animate-float-slow">
+        <circle cx="0" cy="-10" r="7" stroke="#1D1D1F" stroke-width="0.9" fill="#FBFBF9"/>
+        <circle cx="9.5" cy="-3" r="7" stroke="#1D1D1F" stroke-width="0.9" fill="#FBFBF9"/>
+        <circle cx="6" cy="8" r="7" stroke="#1D1D1F" stroke-width="0.9" fill="#FBFBF9"/>
+        <circle cx="-6" cy="8" r="7" stroke="#1D1D1F" stroke-width="0.9" fill="#FBFBF9"/>
+        <circle cx="-9.5" cy="-3" r="7" stroke="#1D1D1F" stroke-width="0.9" fill="#FBFBF9"/>
+        <circle cx="0" cy="0" r="2.5" class="dynamic-accent-bg"/>
+      </g>
+      <!-- Цветок 2 -->
+      <g transform="translate(148, 212)">
+        <circle cx="0" cy="-8" r="5.5" stroke="#1D1D1F" stroke-width="0.85" fill="#FBFBF9"/>
+        <circle cx="7.6" cy="-2.5" r="5.5" stroke="#1D1D1F" stroke-width="0.85" fill="#FBFBF9"/>
+        <circle cx="4.7" cy="6.5" r="5.5" stroke="#1D1D1F" stroke-width="0.85" fill="#FBFBF9"/>
+        <circle cx="-4.7" cy="6.5" r="5.5" stroke="#1D1D1F" stroke-width="0.85" fill="#FBFBF9"/>
+        <circle cx="-7.6" cy="-2.5" r="5.5" stroke="#1D1D1F" stroke-width="0.85" fill="#FBFBF9"/>
+        <circle cx="0" cy="0" r="2" class="dynamic-accent-bg"/>
+      </g>
+      <!-- Лепестки -->
+      <path d="M95 110 C102 104, 110 108, 106 116 C102 122, 92 118, 95 110 Z" stroke="#1D1D1F" stroke-width="0.8" fill="#FFFFFF"/>
+      <path d="M270 165 C276 160, 283 164, 279 170 C275 175, 267 171, 270 165 Z" stroke="#1D1D1F" stroke-width="0.8" fill="#FFFFFF"/>
+    </svg>
+  </div>
+
+  <!-- Навигационная панель -->
+  <header class="sticky top-0 z-40 apple-glass">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 h-14 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2.5 group">
+        <span id="nav-dot" class="w-2.5 h-2.5 rounded-full dynamic-accent-bg inline-block"></span>
+        <span class="font-medium text-sm tracking-tight text-ink">Ботанический хамелеон</span>
+      </a>
+      
+      <nav class="hidden md:flex items-center gap-7 text-xs font-medium text-muted">
+        <a href="#science" class="hover:text-ink transition-colors">Магия pH</a>
+        <a href="#botanicals" class="hover:text-ink transition-colors">Ботанический состав</a>
+        <a href="#craft" class="hover:text-ink transition-colors">Технология</a>
+        <a href="#sensory" class="hover:text-ink transition-colors">Органолептика</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <button onclick="openGithubModal()" class="text-xs font-medium px-3.5 py-1.5 rounded-full border border-black/10 bg-white/80 hover:bg-white text-ink transition-all flex items-center gap-1.5 shadow-2xs">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+          <span>GitHub Docs</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10">
+
+    <!-- 1. HERO SECTION -->
+    <section class="max-w-6xl mx-auto px-5 sm:px-8 pt-14 pb-20 md:pt-20 md:pb-28">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+        
+        <!-- Левая колонка: Типографика и управление -->
+        <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-black/5 shadow-2xs text-xs font-medium text-muted">
+            <span class="font-serif italic text-sm text-ink">変色リキュール</span>
+            <span class="opacity-30">•</span>
+            <span>ГОСТ 32071–2013 • 24,0 % об.</span>
+          </div>
+
+          <h1 class="text-4xl sm:text-6xl lg:text-[64px] font-semibold tracking-tight leading-[1.06] text-ink">
+            Ботанический <br class="hidden sm:inline" />
+            <span class="dynamic-accent-text">хамелеон.</span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-muted max-w-xl mx-auto lg:mx-0 leading-relaxed font-normal">
+            Десертный грушевый ликёр на основе яблочного дистиллята двойной перегонки. Природные антоцианы клитории тройчатой меняют его оттенок от глубокого сапфира до пурпурного рубина от нескольких капель лимонного сока.
+          </p>
+
+          <!-- Интерактивная панель быстрого переключения -->
+          <div class="pt-3 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
+            <button id="btn-activate-lemon" onclick="toggleLemonActivation()" class="w-full sm:w-auto px-6 py-3.5 rounded-full text-sm font-medium text-white dynamic-accent-bg shadow-lg hover:opacity-95 active:scale-[0.99] transition-all flex items-center justify-center gap-2.5">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+              </svg>
+              <span id="btn-activate-label">Добавить 5 капель лимона</span>
+            </button>
+
+            <a href="#science" class="w-full sm:w-auto px-6 py-3.5 rounded-full text-sm font-medium text-ink bg-white border border-black/10 hover:bg-black/[0.02] transition-all text-center">
+              Изучить биохимию
+            </a>
+          </div>
+
+          <!-- Краткие метрики -->
+          <div class="pt-6 grid grid-cols-3 gap-4 max-w-md mx-auto lg:mx-0 border-t border-black/5">
+            <div>
+              <div id="hero-ph-val" class="text-xl sm:text-2xl font-semibold tracking-tight dynamic-accent-text">pH 5,80</div>
+              <div class="text-xs text-muted mt-0.5">Кислотность среды</div>
+            </div>
+            <div>
+              <div id="hero-color-name" class="text-xl sm:text-2xl font-semibold tracking-tight text-ink">Сапфир</div>
+              <div class="text-xs text-muted mt-0.5">Спектр анчана</div>
+            </div>
+            <div>
+              <div class="text-xl sm:text-2xl font-semibold tracking-tight text-ink">54,0 %</div>
+              <div class="text-xs text-muted mt-0.5">Базовый дистиллят</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Правая колонка: Минималистичная визуализация бокала с жидкостью -->
+        <div class="lg:col-span-5 flex flex-col items-center justify-center relative">
+          <!-- Тонкий японский круг Энсо на фоне -->
+          <svg class="w-72 h-72 sm:w-88 sm:h-88 absolute opacity-10 pointer-events-none" viewBox="0 0 200 200" fill="none">
+            <circle cx="100" cy="100" r="88" stroke="#1D1D1F" stroke-width="1.5" stroke-dasharray="510 35" stroke-linecap="round"/>
+          </svg>
+
+          <!-- Анимация капли лимонного сока -->
+          <div id="droplet-container" class="h-12 flex items-center justify-center relative z-20">
+            <!-- Капля появляется динамически -->
+          </div>
+
+          <!-- Бокал с ликёром -->
+          <div class="relative w-48 sm:w-56 h-72 sm:h-80 rounded-b-[48px] rounded-t-2xl border border-black/15 bg-white/40 backdrop-blur-md p-2.5 shadow-xl flex flex-col justify-end overflow-hidden">
+            <!-- Блик стекла -->
+            <div class="absolute inset-y-3 left-3 w-3 rounded-full bg-gradient-to-b from-white/70 to-transparent pointer-events-none z-20"></div>
+            <div class="absolute inset-y-6 right-3 w-1 rounded-full bg-gradient-to-b from-white/40 to-transparent pointer-events-none z-20"></div>
+
+            <!-- Слой жидкости -->
+            <div id="glass-liquid" class="w-full h-[76%] rounded-b-[38px] rounded-t-lg liquid-fill relative overflow-hidden flex items-end justify-center pb-5">
+              <!-- Мениск сверху -->
+              <div class="absolute top-0 inset-x-0 h-2.5 bg-white/25 rounded-full blur-[1px]"></div>
+              
+              <!-- Деликатная подпись внутри бокала -->
+              <div class="text-center text-white/90 px-3 select-none">
+                <div id="glass-ion-label" class="text-[11px] uppercase tracking-widest font-medium opacity-85">Хиноидное основание</div>
+                <div id="glass-ph-badge" class="font-serif italic text-lg mt-0.5">Clitoria ternatea • pH 5,80</div>
+              </div>
+            </div>
+          </div>
+
+          <p class="text-xs text-muted mt-4 text-center">
+            Нажмите кнопку выше или используйте шкалу ниже, чтобы изменить pH
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 2. СУТЬ И МАГИЯ ЦВЕТА (HALOCHROMIC SCIENCE) -->
+    <section id="science" class="py-20 sm:py-28 bg-white border-y border-black/5">
+      <div class="max-w-5xl mx-auto px-5 sm:px-8 reveal">
+        <div class="max-w-2xl">
+          <span class="text-xs font-semibold uppercase tracking-widest dynamic-accent-text">Галохромный эффект</span>
+          <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight text-ink mt-2">
+            Природная биохимия цвета без единого синтетического красителя.
+          </h2>
+          <p class="text-muted text-sm sm:text-base leading-relaxed mt-4">
+            Секрет трансформации кроется в пудре цветков клитории тройчатой (<em>Clitoria ternatea</em>, или голубой матчи). Она богата тернатинами — полиацилированными антоцианами, защищёнными остатками п-кумаровой и феруловой кислот. Это обеспечивает кристальную стабильность пигмента в водно-спиртовой среде и мгновенный отклик на изменение кислотности (pH).
+          </p>
+        </div>
+
+        <!-- Интерактивный контроллер шкалы pH -->
+        <div class="mt-10 p-6 sm:p-8 rounded-3xl bg-washi border border-black/5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <div class="text-xs text-muted uppercase tracking-wider font-medium">Интерактивная шкала кислотности</div>
+              <div id="slider-state-title" class="text-lg sm:text-xl font-semibold text-ink mt-0.5">
+                Исходный купаж — Сапфирово-синий (pH 5,80)
+              </div>
+            </div>
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-white border border-black/5 self-start">
+              <span class="text-xs text-muted">Текущий pH:</span>
+              <span id="slider-ph-readout" class="text-base font-semibold dynamic-accent-text">5.80</span>
+            </div>
+          </div>
+
+          <input id="ph-range" type="range" min="2.5" max="8.5" step="0.02" value="5.80" class="ph-slider" oninput="handlePhSlider(this.value)" />
+          
+          <div class="flex justify-between text-[11px] text-muted mt-2.5 font-medium">
+            <span>pH 2.5 (Кислая)</span>
+            <span>pH 5.8 (Исходный купаж)</span>
+            <span>pH 8.5 (Щелочная)</span>
+          </div>
+
+          <!-- 3 карточки состояний из отчёта -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
+            <button onclick="setPhPreset(3.18)" id="card-ph-acid" class="text-left p-5 rounded-2xl bg-white border border-black/5 hover:border-pink-600/40 transition-all">
+              <div class="flex items-center justify-between mb-3">
+                <span class="w-3.5 h-3.5 rounded-full bg-[#BE185D]"></span>
+                <span class="text-xs font-medium text-muted">pH &lt; 3,5 (3,18)</span>
+              </div>
+              <div class="font-semibold text-sm text-ink">Пурпурно-малиновый</div>
+              <p class="text-xs text-muted mt-1.5 leading-relaxed">
+                При добавлении 5–7 капель лимонного сока доминирует <strong>флавилиевый катион</strong>. Вкус обретает яркий цитрусовый акцент.
+              </p>
+            </button>
+
+            <button onclick="setPhPreset(5.80)" id="card-ph-neutral" class="text-left p-5 rounded-2xl bg-white border-2 border-[#1E40AF]/30 shadow-xs transition-all">
+              <div class="flex items-center justify-between mb-3">
+                <span class="w-3.5 h-3.5 rounded-full bg-[#1E40AF]"></span>
+                <span class="text-xs font-medium text-muted">pH 4,5–6,8 (5,80)</span>
+              </div>
+              <div class="font-semibold text-sm text-ink">Сапфирово-синий</div>
+              <p class="text-xs text-muted mt-1.5 leading-relaxed">
+                Базовое состояние купажа. Формируется <strong>хиноидное основание</strong>, дающее глубокий прозрачный синий оттенок на просвет.
+              </p>
+            </button>
+
+            <button onclick="setPhPreset(7.80)" id="card-ph-alkaline" class="text-left p-5 rounded-2xl bg-white border border-black/5 hover:border-emerald-600/40 transition-all">
+              <div class="flex items-center justify-between mb-3">
+                <span class="w-3.5 h-3.5 rounded-full bg-[#059669]"></span>
+                <span class="text-xs font-medium text-muted">pH &gt; 7,5 (7,80)</span>
+              </div>
+              <div class="font-semibold text-sm text-ink">Изумрудно-зелёный</div>
+              <p class="text-xs text-muted mt-1.5 leading-relaxed">
+                В слабощелочной среде образуется <strong>анионная форма</strong> хиноидного основания, окрашивающая напиток в изумрудный тон.
+              </p>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. БОТАНИЧЕСКИЙ СОСТАВ (BENTO GRID) -->
+    <section id="botanicals" class="py-20 sm:py-28 max-w-6xl mx-auto px-5 sm:px-8">
+      <div class="text-center max-w-2xl mx-auto reveal">
+        <span class="text-xs font-semibold uppercase tracking-widest dynamic-accent-text">Ботаническая архитектура</span>
+        <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight text-ink mt-2">
+          Пять чистых элементов. Идеальный баланс.
+        </h2>
+        <p class="text-muted text-sm sm:text-base mt-3 leading-relaxed">
+          Рецептура выверена в лабораторных условиях: каждый компонент вносит строго дозированный ароматический и оптический вклад без перенасыщения.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-6 gap-5 mt-12 reveal">
+        
+        <!-- Карточка 1: Яблочный дистиллят (широкая) -->
+        <div class="md:col-span-3 bento-card rounded-3xl p-7 flex flex-col justify-between">
+          <div class="flex items-start justify-between">
+            <div class="w-11 h-11 rounded-2xl dynamic-accent-soft flex items-center justify-center dynamic-accent-text">
+              <!-- Минималистичная иконка яблока -->
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M12 6.5C12 4.5 13.5 3 15.5 3C15.5 5 14 6.5 12 6.5Z"/>
+                <path d="M12 6.5C10.5 5.5 8 5.5 6.5 7C4.5 9 4.5 13.5 7 17.5C8.5 19.8 10.5 21 12 20C13.5 21 15.5 19.8 17 17.5C19.5 13.5 19.5 9 17.5 7C16 5.5 13.5 5.5 12 6.5Z"/>
+              </svg>
+            </div>
+            <span class="text-xs font-medium text-muted bg-washi px-3 py-1 rounded-full border border-black/5">54,0 % об.</span>
+          </div>
+          <div class="mt-8">
+            <div class="text-xs font-serif italic text-muted">Malus domestica</div>
+            <h3 class="text-lg font-semibold text-ink mt-0.5">Яблочный плодовый дистиллят</h3>
+            <p class="text-xs sm:text-sm text-muted mt-2 leading-relaxed">
+              Средняя фракция («тело») двойной дробной перегонки сброженного яблочного сусла. Обладает деликатным фруктовым букетом и высокой органолептической чистотой, идеально раскрывающей ароматы при мацерации.
+            </p>
+          </div>
+        </div>
+
+        <!-- Карточка 2: Спелая груша (широкая) -->
+        <div class="md:col-span-3 bento-card rounded-3xl p-7 flex flex-col justify-between">
+          <div class="flex items-start justify-between">
+            <div class="w-11 h-11 rounded-2xl dynamic-accent-soft flex items-center justify-center dynamic-accent-text">
+              <!-- Минималистичная иконка груши -->
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M12 2v3"/>
+                <path d="M12 5c2.2 0 3.5 1.8 4 4.2.5 2.4 2.5 4.3 2.5 7.3 0 3.3-2.9 5.5-6.5 5.5s-6.5-2.2-6.5-5.5c0-3 2-4.9 2.5-7.3C8.5 6.8 9.8 5 12 5z"/>
+              </svg>
+            </div>
+            <span class="text-xs font-medium text-muted bg-washi px-3 py-1 rounded-full border border-black/5">75 г / 300 см³</span>
+          </div>
+          <div class="mt-8">
+            <div class="text-xs font-serif italic text-muted">Pyrus communis</div>
+            <h3 class="text-lg font-semibold text-ink mt-0.5">Спелая груша обыкновенная</h3>
+            <p class="text-xs sm:text-sm text-muted mt-2 leading-relaxed">
+              Тонко нарезанная мякоть и кожица без семян. Источник природных сложных эфиров декадиеновой кислоты и фруктозы, формирующих ведущий сочный десертный профиль напитка (5,0 из 5 баллов).
+            </p>
+          </div>
+        </div>
+
+        <!-- Карточка 3: Клитория тройчатая -->
+        <div class="md:col-span-2 bento-card rounded-3xl p-6 flex flex-col justify-between">
+          <div class="w-10 h-10 rounded-2xl dynamic-accent-soft flex items-center justify-center dynamic-accent-text">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M12 3c3 3 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 2-6 5-9z"/>
+              <path d="M12 12v9"/>
+            </svg>
+          </div>
+          <div class="mt-6">
+            <div class="text-xs font-serif italic text-muted">Clitoria ternatea</div>
+            <h3 class="text-base font-semibold text-ink mt-0.5">Цветки клитории (анчан)</h3>
+            <p class="text-xs text-muted mt-2 leading-relaxed">
+              Точная навеска (1,2 г) голубой матчи исключает «чернильное» перенасыщение, даря напитку сапфировую прозрачность и галохромный переход.
+            </p>
+          </div>
+        </div>
+
+        <!-- Карточка 4: Цедра лимона -->
+        <div class="md:col-span-2 bento-card rounded-3xl p-6 flex flex-col justify-between">
+          <div class="w-10 h-10 rounded-2xl dynamic-accent-soft flex items-center justify-center dynamic-accent-text">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="12" cy="12" r="8"/>
+              <path d="M12 4v16M4 12h16M6.3 6.3l11.4 11.4M17.7 6.3L6.3 17.7"/>
+            </svg>
+          </div>
+          <div class="mt-6">
+            <div class="text-xs font-serif italic text-muted">Citrus limon</div>
+            <h3 class="text-base font-semibold text-ink mt-0.5">Свежее флаведо лимона</h3>
+            <p class="text-xs text-muted mt-2 leading-relaxed">
+              Тонко срезанная цедра без белого альбедо (2,5 г). Эфирные масла лимонен и цитраль освежают букет, не сдвигая исходный pH купажа.
+            </p>
+          </div>
+        </div>
+
+        <!-- Карточка 5: Ванилин и умягчённая вода -->
+        <div class="md:col-span-2 bento-card rounded-3xl p-6 flex flex-col justify-between">
+          <div class="w-10 h-10 rounded-2xl dynamic-accent-soft flex items-center justify-center dynamic-accent-text">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/>
+            </svg>
+          </div>
+          <div class="mt-6">
+            <div class="text-xs font-serif italic text-muted">Ассимиляция купажа</div>
+            <h3 class="text-base font-semibold text-ink mt-0.5">Ванилин и мягкая вода</h3>
+            <p class="text-xs text-muted mt-2 leading-relaxed">
+              Кристаллический ванилин (0,05 г) сглаживает спиртуозность, а исправленная вода (жёсткость &lt; 0,36 мг-экв/дм³) доводит крепость до 24,0 % об.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 4. ТЕХНОЛОГИЯ И МАСТЕРСТВО (PRODUCTION TIMELINE) -->
+    <section id="craft" class="py-20 sm:py-28 bg-white border-y border-black/5">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8 reveal">
+        <div class="max-w-2xl">
+          <span class="text-xs font-semibold uppercase tracking-widest dynamic-accent-text">Технологический цикл</span>
+          <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight text-ink mt-2">
+            От свежего яблочного сока до кристального купажа.
+          </h2>
+          <p class="text-muted text-sm sm:text-base mt-3 leading-relaxed">
+            Четыре последовательные стадии контроля качества, разработанные на кафедре технологии пищевых производств БГУТ.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-12">
+          <!-- Шаг 1 -->
+          <div class="p-6 rounded-3xl bg-washi border border-black/5 relative">
+            <div class="text-xs font-semibold dynamic-accent-text mb-4">01 / БРОЖЕНИЕ</div>
+            <h3 class="text-base font-semibold text-ink">Чистое яблочное сусло</h3>
+            <p class="text-xs text-muted mt-2.5 leading-relaxed">
+              Осветлённый яблочный сок сбраживается насухо чистой культурой винных дрожжей <em>Saccharomyces cerevisiae</em> при 20 °C в течение 12 суток без диоксида серы до крепости 11,4 % об.
+            </p>
+          </div>
+
+          <!-- Шаг 2 -->
+          <div class="p-6 rounded-3xl bg-washi border border-black/5 relative">
+            <div class="text-xs font-semibold dynamic-accent-text mb-4">02 / ДИСТИЛЛЯЦИЯ</div>
+            <h3 class="text-base font-semibold text-ink">Дробная перегонка</h3>
+            <p class="text-xs text-muted mt-2.5 leading-relaxed">
+              Двойная перегонка с отсечением головной (3,2 %) и хвостовой (26,8 %) фракций. Отбирается только чистое «тело» (54,0 % об.) со строгим контролем отсутствия фурфурола.
+            </p>
+          </div>
+
+          <!-- Шаг 3 -->
+          <div class="p-6 rounded-3xl bg-washi border border-black/5 relative">
+            <div class="text-xs font-semibold dynamic-accent-text mb-4">03 / МАЦЕРАЦИЯ</div>
+            <h3 class="text-base font-semibold text-ink">Ботанический настой</h3>
+            <p class="text-xs text-muted mt-2.5 leading-relaxed">
+              Настаивание яблочного дистиллята на свежей груше, цедре лимона, ванилине и цветках клитории в тёмном месте для бережной экстракции эфиров и тернатинов.
+            </p>
+          </div>
+
+          <!-- Шаг 4 -->
+          <div class="p-6 rounded-3xl bg-washi border border-black/5 relative">
+            <div class="text-xs font-semibold dynamic-accent-text mb-4">04 / СТАБИЛИЗАЦИЯ</div>
+            <h3 class="text-base font-semibold text-ink">Купаж и фильтрация</h3>
+            <p class="text-xs text-muted mt-2.5 leading-relaxed">
+              Соединение с сахарным сиропом, ступенчатая дилюция умягчённой водой до 24,0 % об., тонкая фильтрация и 48 часов выдержки при 4–6 °C для полной ассимиляции вкуса.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ОРГАНОЛЕПТИКА И ТЕХНИЧЕСКИЕ ПОКАЗАТЕЛИ -->
+    <section id="sensory" class="py-20 sm:py-28 max-w-6xl mx-auto px-5 sm:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center reveal">
+        
+        <!-- Дегустационная профилограмма -->
+        <div class="lg:col-span-6 bento-card rounded-3xl p-7 sm:p-9">
+          <span class="text-xs font-semibold uppercase tracking-widest dynamic-accent-text">Сенсорный профиль</span>
+          <h3 class="text-2xl font-semibold text-ink mt-1.5">Дегустационная профилограмма</h3>
+          <p class="text-xs sm:text-sm text-muted mt-2">
+            Оценка интенсивности вкусо-ароматических дескрипторов по 5-балльной шкале.
+          </p>
+
+          <div class="space-y-4 mt-7">
+            <!-- Показатель 1 -->
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1.5">
+                <span class="text-ink">Аромат спелой груши (настой)</span>
+                <span class="dynamic-accent-text font-semibold">5,0 / 5,0</span>
+              </div>
+              <div class="w-full h-2 bg-washi rounded-full overflow-hidden">
+                <div class="h-full dynamic-accent-bg rounded-full" style="width: 100%"></div>
+              </div>
+            </div>
+
+            <!-- Показатель 2 -->
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1.5">
+                <span class="text-ink">Мягкость яблочной основы</span>
+                <span class="dynamic-accent-text font-semibold">4,6 / 5,0</span>
+              </div>
+              <div class="w-full h-2 bg-washi rounded-full overflow-hidden">
+                <div class="h-full dynamic-accent-bg rounded-full" style="width: 92%"></div>
+              </div>
+            </div>
+
+            <!-- Показатель 3 -->
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1.5">
+                <span class="text-ink">Ванильно-десертный тон</span>
+                <span class="dynamic-accent-text font-semibold">4,3 / 5,0</span>
+              </div>
+              <div class="w-full h-2 bg-washi rounded-full overflow-hidden">
+                <div class="h-full dynamic-accent-bg rounded-full" style="width: 86%"></div>
+              </div>
+            </div>
+
+            <!-- Показатель 4 -->
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1.5">
+                <span class="text-ink">Цитрусовая свежесть (цедра / активатор)</span>
+                <span class="dynamic-accent-text font-semibold">4,1 / 5,0</span>
+              </div>
+              <div class="w-full h-2 bg-washi rounded-full overflow-hidden">
+                <div class="h-full dynamic-accent-bg rounded-full" style="width: 82%"></div>
+              </div>
+            </div>
+
+            <!-- Показатель 5 -->
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1.5">
+                <span class="text-ink">Цветочно-травяной оттенок (анчан)</span>
+                <span class="dynamic-accent-text font-semibold">3,5 / 5,0</span>
+              </div>
+              <div class="w-full h-2 bg-washi rounded-full overflow-hidden">
+                <div class="h-full dynamic-accent-bg rounded-full" style="width: 70%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Физико-химические показатели -->
+        <div class="lg:col-span-6 space-y-6">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-widest dynamic-accent-text">Лабораторный паспорт</span>
+            <h3 class="text-2xl sm:text-3xl font-semibold text-ink mt-1.5">
+              Физико-химические показатели качества
+            </h3>
+            <p class="text-sm text-muted mt-2 leading-relaxed">
+              Готовый напиток полностью соответствует требованиям стандарта <strong>ГОСТ 32071–2013</strong> для десертных ликёров.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div class="p-5 rounded-2xl bg-white border border-black/5">
+              <div class="text-xs text-muted">Объёмная доля спирта</div>
+              <div class="text-2xl font-semibold text-ink mt-1">24,0 % об.</div>
+              <div class="text-[11px] text-muted mt-1">Допуск ± 0,5 % об.</div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white border border-black/5">
+              <div class="text-xs text-muted">Массовая концентрация сахаров</div>
+              <div class="text-2xl font-semibold text-ink mt-1">108,5 г/дм³</div>
+              <div class="text-[11px] text-muted mt-1">В пересчёте на инвертный</div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white border border-black/5">
+              <div class="text-xs text-muted">Общий экстракт</div>
+              <div class="text-2xl font-semibold text-ink mt-1">11,2 г/100 см³</div>
+              <div class="text-[11px] text-muted mt-1">Норма 10,5–18,0 г/100 см³</div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white border border-black/5">
+              <div class="text-xs text-muted">Диапазон pH перехода</div>
+              <div class="text-2xl font-semibold dynamic-accent-text mt-1">5,80 → 3,18</div>
+              <div class="text-[11px] text-muted mt-1">Обратимый галохромизм</div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white/70 border border-black/5 text-xs text-muted leading-relaxed">
+            <strong>Способ подачи:</strong> подавать охлаждённым до 6–8 °C в прозрачном бокале. Для активации пурпурного оттенка добавить 5–7 капель свежевыжатого лимонного сока на 50 см³ ликёра непосредственно перед дегустацией.
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-black/5 bg-white py-12">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full dynamic-accent-bg"></span>
+          <span class="font-semibold text-sm text-ink">Ботанический хамелеон</span>
+        </div>
+        <p class="text-xs text-muted mt-2 max-w-md leading-relaxed">
+          Научно-исследовательская разработка кафедры технологии пищевых производств УО «Белорусский государственный университет пищевых и химических технологий» (Могилёв, 2026).
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:items-end gap-2">
+        <button onclick="openGithubModal()" class="text-xs font-medium text-ink underline underline-offset-4 hover:opacity-70 transition-opacity">
+          Инструкция и README.md для GitHub Pages →
+        </button>
+        <span class="text-[11px] text-muted">Специальность 1–49 01 01 • Группа ТРБ-221</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- МОДАЛЬНОЕ ОКНО ДЛЯ GITHUB РЕПОЗИТОРИЯ -->
+  <div id="github-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-black/10 relative">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-semibold text-ink">Публикация репозитория на GitHub Pages</h3>
+        <button onclick="closeGithubModal()" class="w-8 h-8 rounded-full bg-washi hover:bg-black/5 flex items-center justify-center text-muted">✕</button>
+      </div>
+      
+      <p class="text-xs sm:text-sm text-muted leading-relaxed">
+        Этот сайт полностью автономный (один файл <code class="px-1.5 py-0.5 bg-washi rounded text-ink">index.html</code>). Чтобы развернуть его на GitHub:
+      </p>
+
+      <ol class="text-xs text-muted space-y-1.5 mt-3 list-decimal list-inside">
+        <li>Создайте новый публичный репозиторий на GitHub (например, <code class="text-ink">botanical-chameleon</code>).</li>
+        <li>Загрузите в корень репозитория файл <code class="text-ink">index.html</code> и скопированный ниже <code class="text-ink">README.md</code>.</li>
+        <li>Откройте <strong>Settings → Pages</strong>, выберите ветку <code class="text-ink">main</code> и папку <code class="text-ink">/ (root)</code>, нажмите <strong>Save</strong>.</li>
+      </ol>
+
+      <div class="mt-4">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-medium text-ink">Готовый файл README.md:</span>
+          <button onclick="copyReadme()" id="copy-btn" class="text-xs font-medium dynamic-accent-text hover:underline">Скопировать текст</button>
+        </div>
+        <textarea id="readme-content" readonly rows="8" class="w-full p-3.5 text-xs font-mono bg-washi border border-black/10 rounded-2xl text-ink focus:outline-none"># Ботанический хамелеон (Botanical Chameleon)
+
+Десертный грушевый ликёр с обратимым pH-эффектом смены цвета на основе яблочного дистиллята двойной фракционной перегонки.
+
+## О проекте
+Разработка выполнена на кафедре технологии пищевых производств УО «Белорусский государственный университет пищевых и химических технологий» (БГУТ, Могилёв, 2026).
+
+### Основные характеристики (ГОСТ 32071–2013):
+- **Крепость:** 24,0 ± 0,5 % об.
+- **Массовая концентрация сахаров:** 108,5 г/дм³
+- **Общий экстракт:** 11,2 г/100 см³
+- **Галохромный переход (Clitoria ternatea):**
+  - Исходный купаж (`pH 5.80`): глубокий сапфирово-синий
+  - С добавлением лимонного сока (`pH 3.18`): яркий пурпурно-малиновый
+  - В слабощелочной среде (`pH > 7.5`): изумрудно-зелёный
+
+## Технология
+1. Сбраживание осветлённого яблочного сока (*Saccharomyces cerevisiae*, 12 суток, 20 °C).
+2. Двойная дробная дистилляция с отбором средней фракции «тело» (54,0 % об.).
+3. Мацерация на свежей груше (*Pyrus communis*), цедре лимона, ванилине и голубой матче.
+4. Ступенчатое купажирование с умягчённой водой, фильтрация и ассимиляция при 4–6 °C.</textarea>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Состояние симулятора pH
+    let isLemonActivated = false;
+
+    function updateVisualState(phValue) {
+      const ph = parseFloat(phValue);
+      const root = document.documentElement;
+      
+      const heroPhVal = document.getElementById('hero-ph-val');
+      const heroColorName = document.getElementById('hero-color-name');
+      const glassIonLabel = document.getElementById('glass-ion-label');
+      const glassPhBadge = document.getElementById('glass-ph-badge');
+      const sliderStateTitle = document.getElementById('slider-state-title');
+      const sliderPhReadout = document.getElementById('slider-ph-readout');
+      const phRange = document.getElementById('ph-range');
+      const btnLabel = document.getElementById('btn-activate-label');
+
+      // Синхронизация значений
+      const formattedPh = ph.toFixed(2).replace('.', ',');
+      heroPhVal.textContent = `pH ${formattedPh}`;
+      sliderPhReadout.textContent = ph.toFixed(2);
+      phRange.value = ph;
+
+      // Сброс выделения пресет-карточек
+      const cards = ['card-ph-acid', 'card-ph-neutral', 'card-ph-alkaline'];
+      cards.forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove('border-2', 'border-[#1E40AF]/30', 'border-[#BE185D]/40', 'border-[#059669]/40', 'shadow-xs');
+        el.classList.add('border', 'border-black/5');
+      });
+
+      if (ph < 4.0) {
+        // Кислая среда -> Пурпурно-малиновый (флавилиевый катион)
+        root.style.setProperty('--accent-color', '#BE185D');
+        root.style.setProperty('--accent-light', 'rgba(190, 24, 93, 0.08)');
+        root.style.setProperty('--liquid-top', '#F43F5E');
+        root.style.setProperty('--liquid-bottom', '#881337');
+        root.style.setProperty('--liquid-glow', 'rgba(190, 24, 93, 0.38)');
+
+        heroColorName.textContent = 'Пурпур';
+        glassIonLabel.textContent = 'Флавилиевый катион';
+        glassPhBadge.textContent = `Активирован • pH ${formattedPh}`;
+        sliderStateTitle.textContent = `Кислая среда — Пурпурно-малиновый (pH ${formattedPh})`;
+        btnLabel.textContent = 'Вернуть исходный сапфир';
+        isLemonActivated = true;
+
+        const activeCard = document.getElementById('card-ph-acid');
+        activeCard.classList.remove('border', 'border-black/5');
+        activeCard.classList.add('border-2', 'border-[#BE185D]/40', 'shadow-xs');
+      } else if (ph > 7.2) {
+        // Слабощелочная среда -> Изумрудно-зелёный (анионная форма)
+        root.style.setProperty('--accent-color', '#059669');
+        root.style.setProperty('--accent-light', 'rgba(5, 150, 105, 0.08)');
+        root.style.setProperty('--liquid-top', '#10B981');
+        root.style.setProperty('--liquid-bottom', '#064E3B');
+        root.style.setProperty('--liquid-glow', 'rgba(5, 150, 105, 0.35)');
+
+        heroColorName.textContent = 'Изумруд';
+        glassIonLabel.textContent = 'Анионная форма';
+        glassPhBadge.textContent = `Щелочная среда • pH ${formattedPh}`;
+        sliderStateTitle.textContent = `Слабощелочная среда — Изумрудно-зелёный (pH ${formattedPh})`;
+        btnLabel.textContent = 'Добавить 5 капель лимона';
+        isLemonActivated = false;
+
+        const activeCard = document.getElementById('card-ph-alkaline');
+        activeCard.classList.remove('border', 'border-black/5');
+        activeCard.classList.add('border-2', 'border-[#059669]/40', 'shadow-xs');
+      } else {
+        // Слабокислая/нейтральная среда купажа -> Сапфирово-синий (хиноидное основание)
+        root.style.setProperty('--accent-color', '#1E40AF');
+        root.style.setProperty('--accent-light', 'rgba(30, 64, 175, 0.08)');
+        root.style.setProperty('--liquid-top', '#3B82F6');
+        root.style.setProperty('--liquid-bottom', '#172554');
+        root.style.setProperty('--liquid-glow', 'rgba(37, 99, 235, 0.35)');
+
+        heroColorName.textContent = 'Сапфир';
+        glassIonLabel.textContent = 'Хиноидное основание';
+        glassPhBadge.textContent = `Clitoria ternatea • pH ${formattedPh}`;
+        sliderStateTitle.textContent = `Исходный купаж — Сапфирово-синий (pH ${formattedPh})`;
+        btnLabel.textContent = 'Добавить 5 капель лимона';
+        isLemonActivated = false;
+
+        const activeCard = document.getElementById('card-ph-neutral');
+        activeCard.classList.remove('border', 'border-black/5');
+        activeCard.classList.add('border-2', 'border-[#1E40AF]/30', 'shadow-xs');
+      }
+    }
+
+    function triggerDropletAnimation() {
+      const container = document.getElementById('droplet-container');
+      const droplet = document.createElement('div');
+      droplet.innerHTML = `
+        <svg class="w-5 h-5 text-amber-400 animate-droplet" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+        </svg>
+      `;
+      container.innerHTML = '';
+      container.appendChild(droplet);
+    }
+
+    function toggleLemonActivation() {
+      if (!isLemonActivated) {
+        triggerDropletAnimation();
+        setTimeout(() => {
+          updateVisualState(3.18);
+        }, 350);
+      } else {
+        updateVisualState(5.80);
+      }
+    }
+
+    function handlePhSlider(val) {
+      updateVisualState(val);
+    }
+
+    function setPhPreset(val) {
+      if (val < 4.0) triggerDropletAnimation();
+      updateVisualState(val);
+    }
+
+    // Модальное окно GitHub
+    function openGithubModal() {
+      const modal = document.getElementById('github-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeGithubModal() {
+      const modal = document.getElementById('github-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyReadme() {
+      const textarea = document.getElementById('readme-content');
+      textarea.select();
+      document.execCommand('copy');
+      const btn = document.getElementById('copy-btn');
+      btn.textContent = 'Скопировано ✓';
+      setTimeout(() => {
+        btn.textContent = 'Скопировать текст';
+      }, 2000);
+    }
+
+    // Анимация появления элементов при скролле
+    document.addEventListener('DOMContentLoaded', () => {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      }, { threshold: 0.1 });
+
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    });
+  </script>
+</body>
+</html>
